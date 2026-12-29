@@ -54,6 +54,8 @@ Ask which models they want (several are fine). For each: `git clone <repo> ~/.cl
 
 ## From a storyboard
 `storyboard-studio` writes `<project>/handoff.json` after its second approval: one entry per scene with model, seconds, resolution, aspect, start image, references and prompt file. Hand each scene to the installed skill for its model (or run it here): price every scene, show the total, get one yes for the total, render the first scene alone, then the rest.
+- After scene 1 passes, submit the rest one after another with `--wait 0` (each run sends the job and returns), then collect them all with one `status --out <project>/clips`. All model skills share the same runner and `jobs.json`, so one `status` collects every model.
+- A shot that fails the check gets a new name (`s6b`) and a changed prompt; never trim a glitch away.
 
 ## Troubleshooting
 | Problem | Fix |
