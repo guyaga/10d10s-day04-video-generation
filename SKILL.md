@@ -1,177 +1,65 @@
 ---
 name: fal-ai-video-generation
-description: Generate AI videos using fal.ai MCP — text-to-video and image-to-video with Veo 3.1, Kling 3, Kling 2.5, Kling Omni O1, Seedance 1.5 Pro, LTX-2, Minimax Hailuo. Supports first/last frame generation with nano-banano-pro, then video generation, then editing with ai-video-editor and narration with ai-voice-audio. Use when the user wants to generate a video from text or images using AI video models through fal.ai.
+description: Front door of the AI video pack. Connects the video providers (fal through the genmedia CLI or FAL_KEY, Pika through PIKA_API_KEY, Higgsfield through its CLI), says which model fits the job (Seedance 2.6/2.5 for cinematic and product shots, Happy Wan for talking scenes and long takes, Kling 4.5 for first-to-last frame and anime), installs the model skills the user picks, and can make a clip itself with a shared runner that shows the price first, offers a cheap draft and never submits a job twice. Use when the user wants to make an AI video and hasn't picked a model, asks which video model or provider to use, wants to set up or check fal, Pika or Higgsfield for video, wants to install the video skills, or says "make a video", "animate this image", "image to video".
 allowed-tools: Bash, Read, Write, Glob
 ---
 
-# fal.ai Video Generation (MCP)
+# AI video pack: setup, model choice, runner
 
-Generate AI videos from text prompts or images using fal.ai's MCP server — access to Veo 3.1, Kling 3, Seedance, LTX, Minimax and more, all from Claude Code.
+This folder (`$HOME/.claude/skills/fal-ai-video-generation`, call it `$V`) holds:
+- `setup.mjs`: checks and installs the provider CLIs and keys and says the next step.
+- `video.mjs`: the shared runner (`models`, `price`, `run`, `status`, `finalize`) for every model on every provider.
+- `references/providers.md`: endpoints, field names, prices and CLI commands.
 
-## What is an MCP?
+The prompting know-how lives in one skill per model. Members install only the ones they use:
 
-MCP (Model Context Protocol) is like a plugin for Claude Code. It connects Claude to external services — in this case, fal.ai's 1000+ AI models. Once connected, Claude can generate videos, check pricing, and manage jobs directly.
+| Skill | Folder | Repo |
+|---|---|---|
+| Seedance 2.6 / 2.5 | `~/.claude/skills/seedance-prompt-engineer` | https://github.com/guyaga/seedance-prompt-engineer |
+| Happy Wan | `~/.claude/skills/happy-wan` | https://github.com/guyaga/happy-wan |
+| Kling 4.5 | `~/.claude/skills/kling-4-5` | https://github.com/guyaga/kling-4-5 |
+| Storyboard Studio (plan first) | `~/.claude/skills/storyboard-studio` | https://github.com/guyaga/10d10s-bonus-storyboard-studio |
 
-## Setup
+## 1. Connect a provider
+Run `node $V/setup.mjs`. Show what it prints. If nothing is connected, help with **one** provider, CLI first:
+- **fal**: install genmedia (Windows PowerShell `irm https://genmedia.sh/install.ps1 | iex`, Mac/Linux `curl -fsSL https://genmedia.sh/install | sh`), then the user runs `genmedia setup` and pastes a key from https://fal.ai/dashboard/keys. A plain `FAL_KEY=` in `$V/.env` also works.
+- **Pika**: no CLI. Key from https://dev.pika.art/keys as `PIKA_API_KEY=` in `$V/.env`. Cheapest for Seedance (about half of fal).
+- **Higgsfield**: `npm i -g @higgsfield/cli`, then the user runs `higgsfield auth login` in their own terminal (a browser opens). Fallback `HF_API_KEY=id:secret`.
+`node $V/setup.mjs --install` installs the missing CLIs. Never print, echo or commit a key. Each model skill reads keys from its own `.env` or the environment; a key set in the environment (or saved by `genmedia setup` / `higgsfield auth login`) works for all of them.
 
-### Step 1: Get a fal.ai API Key
+## 2. Which model for what
+| The job | Model | Draft first |
+|---|---|---|
+| Cinematic shot, product, ad, action, camera moves | **Seedance 2.6** | 2.6 Flash 720p, or Seedance 2.5 at 480p |
+| Talking scene, dialogue (Hebrew or English written in the prompt), one long take up to 45 s | **Happy Wan** | 480p |
+| From a first frame to a last frame; **anime** | **Kling 4.5** | 480p draft, then `finalize` to 1080p |
+| Hebrew lip-sync to a recorded voice | the H3 Lip-Sync skill (Happy Wan) | - |
 
-1. Go to [fal.ai](https://fal.ai) and sign up
-2. Get your API key at: **https://fal.ai/dashboard/keys**
-3. Add credits at: **https://fal.ai/dashboard/usage-billing/credits**
+If unsure, ask one question: "Does anyone speak on screen?" Yes: Happy Wan. Anime: Kling. Otherwise Seedance.
 
-> **Important:** Video generation costs money per second of output. Start with $5-10 in credits to experiment. See pricing table below.
+## 3. Hand over or run
+- If the model's skill is installed (check `~/.claude/skills/<folder>/SKILL.md`), **use that skill**: it writes the prompt the way the model wants.
+- If it isn't, offer to install it (step 4). If the user just wants a quick clip, run it here with step 5.
 
-### Step 2: Install the fal MCP (Run in Terminal — NOT inside Claude Code)
+## 4. Install model skills
+Ask which models they want (several are fine). For each: `git clone <repo> ~/.claude/skills/<folder>` (or `git pull` in that folder if it exists), then `node ~/.claude/skills/<folder>/setup.mjs`.
 
-**Close Claude Code first.** Then open a regular terminal (PowerShell, Terminal, or Command Prompt) and run:
+## 5. Running a clip here
+1. Start from a picture the user approved when you can (their file, or one made with `nano-banano-pro` or `gpt2-image`). `--start` first frame, `--end` last frame, `--ref` (repeat) references. Frames and references can't be mixed.
+2. Prompt: with a first frame, describe only what moves, the camera and the sound. Time ranges for anything longer than a few seconds. Sound on its own line. Length, size and shape go in the flags. Save to `<project>/prompts/<name>.txt`.
+3. `node $V/video.mjs price --model M --duration D --resolution R [--start img] [--aspect 9:16]`: tell the user the price on each provider, the recommended (cheapest connected) one, and the draft option. **Wait for a clear yes.**
+4. `node $V/video.mjs run ...same flags... --prompt-file f --name shot1 --out <project>/clips --yes`. Without `--yes` it only prints the price (exit 2).
+5. If a wait ends or the session breaks: `node $V/video.mjs status --out <project>/clips`. It only checks and downloads. **Never run `run` again to check a job**: a name already in `jobs.json` is refused, so nothing is paid twice. A new take gets a new name.
+6. Check: `ffprobe -v error -show_entries format=duration:stream=width,height -of compact clip.mp4` and one frame sheet `ffmpeg -v error -i clip.mp4 -vf "fps=2,scale=480:-1,tile=4x3" -frames:v 1 sheet.jpg`. Look at it, report faults with their second, report the cost.
 
-```bash
-claude mcp add --transport http fal-ai https://mcp.fal.ai/mcp --header "Authorization: Bearer YOUR_FAL_KEY"
-```
+## From a storyboard
+`storyboard-studio` writes `<project>/handoff.json` after its second approval: one entry per scene with model, seconds, resolution, aspect, start image, references and prompt file. Hand each scene to the installed skill for its model (or run it here): price every scene, show the total, get one yes for the total, render the first scene alone, then the rest.
 
-Replace `YOUR_FAL_KEY` with your actual API key from https://fal.ai/dashboard/keys.
-
-> **Why outside Claude Code?** The `claude mcp add` command configures Claude Code itself — it can't configure itself from inside. Think of it like installing a browser extension — you install it from outside the browser.
-
-### Step 3: Restart Claude Code
-
-Close and reopen Claude Code. The fal MCP will load automatically on startup. You should see new fal tools available.
-
-### Step 4: Verify & Install Skill
-
-Now open Claude Code and paste:
-
-```
-Install the fal-ai-video-generation skill from https://github.com/guyaga/10d10s-day04-video-generation and verify the fal MCP is connected by searching for available video models.
-```
-
-If the MCP is working, Claude will be able to search models, check pricing, and generate videos.
-
----
-
-## Available Video Models
-
-Always recommend the **latest model** for best results. Here are the key models:
-
-### Tier 1: Best Quality (Premium)
-
-| Model | ID | Type | Price/sec | Best For |
-|-------|-----|------|-----------|----------|
-| **Veo 3.1** | `fal-ai/veo3.1` | text→video, image→video | ~$0.20-0.40/s | Highest quality, Google's best |
-| **Kling 3 Pro** | `fal-ai/kling-video/v3/pro/image-to-video` | image→video | $0.11-0.20/s | Cinematic, native audio, elements |
-
-### Tier 2: Great Quality (Balanced)
-
-| Model | ID | Type | Price/sec | Best For |
-|-------|-----|------|-----------|----------|
-| **Kling 2.5 Turbo Pro** | `fal-ai/kling-video/v2.5-turbo/pro/image-to-video` | text→video, image→video | ~$0.07/s | Good speed/quality balance |
-| **Kling Omni O1** | `fal-ai/kling-video/o3/standard/image-to-video` | image→video | Varies | Style guidance, text-driven |
-| **Seedance 1.5 Pro** | `fal-ai/seedance-1.5-pro` | image→video | Varies | Good motion, dance/movement |
-| **Minimax Hailuo-02** | `fal-ai/minimax/hailuo-02/standard/image-to-video` | image→video | Varies | Latest Minimax |
-
-### Tier 3: Budget / Fast
-
-| Model | ID | Type | Price/sec | Best For |
-|-------|-----|------|-----------|----------|
-| **Veo 3.1 Lite** | `fal-ai/veo3.1-lite` | text→video, image→video | Cheaper | Budget Veo |
-| **LTX-2 19B** | `fal-ai/ltx-2-19b/image-to-video` | image→video + audio | Varies | Audio from image |
-
-### Pricing Reality Check
-
-> **AI video generation can be expensive** compared to image generation. A single 8-second Veo 3.1 video with audio can cost $3+. However, this is still **dramatically cheaper** than traditional video production (camera crew, actors, editing). Always:
->
-> 1. **Check your image quality** before generating — garbage in = garbage out
-> 2. **Review your prompt** carefully — be specific about what you want
-> 3. **Start with shorter durations** (4-5 seconds) to test before going longer
-> 4. **Use budget models first** (Veo 3.1 Lite, Kling 2.5) to iterate, then final render with premium
-> 5. **Check your fal.ai credit balance** at https://fal.ai/dashboard/usage-billing/credits
-
----
-
-## Workflows
-
-### Workflow 1: Text-to-Video (Simplest)
-
-Just describe what you want:
-```
-Generate a video using Veo 3.1: "A golden retriever running through a sunlit meadow in slow motion, cinematic, shallow depth of field, 8 seconds"
-```
-
-### Workflow 2: Image-to-Video (Best Results)
-
-Generate an image first (Day 1), then animate it:
-```
-1. First, use nano-banano-pro to generate a still frame: "A professional woman presenting at a tech conference, minimalist stage, dramatic lighting"
-2. Then use Kling 3 Pro to animate it: "The woman gestures confidently, camera slowly pans right, audience applauds"
-```
-
-### Workflow 3: First + Last Frame (Controlled)
-
-Generate both start and end images, then let the AI fill in the motion:
-```
-1. Generate first frame: "A coffee cup on a desk, morning light, steam rising"
-2. Generate last frame: "Same coffee cup, now empty, afternoon light, laptop open behind it"
-3. Use Veo 3.1 first-last-frame-to-video to create the transition
-```
-
-### Workflow 4: Full Production Pipeline (Days 1-5)
-
-The complete creator workflow:
-```
-Day 1 (Image): Generate a cinematic first frame for my product video
-Day 5 (Video): Animate that frame into a 5-second video with Kling 3
-Day 2 (Analyze): Check the generated video for quality issues
-Day 3 (Edit): Trim, add subtitles, resize for Instagram Reels
-Day 4 (Audio): Generate voiceover narration and add to the final video
-```
-
----
-
-## Prompting Tips for Video Generation
-
-### Be Specific About Motion
-- Bad: "A city at night"
-- Good: "A slow aerial drone shot gliding over a city skyline at night, neon lights reflecting on wet streets, camera tilts down gradually, cinematic"
-
-### Describe Camera Movement
-- "Camera slowly pans left to right"
-- "Smooth dolly zoom into the subject's face"
-- "Aerial drone shot rising from ground level"
-- "Handheld shaky cam, documentary style"
-
-### Specify Duration and Mood
-- "8 seconds, cinematic, dramatic lighting"
-- "5 seconds, fast-paced, energetic, social media style"
-- "6 seconds, slow motion, dreamy, soft focus"
-
-### For Image-to-Video
-- Describe what **changes** from the still image
-- "The wind blows through her hair, she turns to face the camera"
-- "The product rotates slowly on a turntable, studio lighting"
-- Don't repeat what's already visible in the image
-
----
-
-## Quality Checklist (Before Generating)
-
-Run through this before every generation to avoid wasting credits:
-
-- [ ] **Prompt is specific** — describes motion, camera, mood, duration
-- [ ] **Image quality is high** (if using image-to-video) — at least 2K
-- [ ] **Model matches the need** — don't use $0.40/s Veo for a test
-- [ ] **Duration is reasonable** — start with 4-5 seconds for tests
-- [ ] **Credits are sufficient** — check balance at fal.ai dashboard
-
----
-
-## Best Practices
-
-1. **Always use the latest model version** — they improve fast
-2. **Generate your first frame with nano-banano-pro** for best image-to-video results
-3. **Test with budget models first**, render final with premium
-4. **Keep prompts under 200 words** — focused and specific
-5. **Check generated video with ai-video-analyzer** if quality is unclear
-6. **Edit with ai-video-editor** after generation — trim, add subtitles, resize
-7. **Add narration with ai-voice-audio** for the final touch
-8. **Monitor your spending** — set a budget and check after each generation
+## Troubleshooting
+| Problem | Fix |
+|---|---|
+| "not connected" | `node $V/setup.mjs`, follow its next step |
+| Higgsfield "No workspace selected" | `higgsfield workspace list`, then `higgsfield workspace set <id>` |
+| "already submitted" | `node $V/video.mjs status --out <dir>` |
+| `genmedia` not found after install | open a new terminal |
+| Price "unknown" | check `genmedia pricing <endpoint>` or the provider's page and tell the user before running |
