@@ -12,9 +12,9 @@ The front door of the video pack. One setup for the video providers, a short "wh
 
 | Model skill | Best for |
 |---|---|
-| [Seedance](https://github.com/guyaga/seedance-prompt-engineer) (2.6 / 2.5) | cinematic shots, products, ads, action, camera moves |
+| [Seedance](https://github.com/guyaga/seedance) (2.6 / 2.5) | cinematic shots, products, ads, action, camera moves |
 | [Happy Wan](https://github.com/guyaga/happy-wan) | talking scenes, dialogue, one long take up to 45 s |
-| [Kling 4.5](https://github.com/guyaga/kling-4-5) | first frame to last frame, anime |
+| [Kling 4.5](https://github.com/guyaga/kling) | first frame to last frame, anime |
 | [Storyboard Studio](https://github.com/guyaga/10d10s-bonus-storyboard-studio) | plan the scenes and approve them before any video |
 
 - Every route **shows the price and waits for your yes**, offers a cheap draft (480p or Flash) before the final, picks the cheapest provider you have connected, and never pays twice for the same job.
@@ -45,7 +45,7 @@ Start with $5-10 of credit.
 Paste this into Claude Code:
 
 ```
-Install the AI video pack. First clone https://github.com/guyaga/10d10s-day04-video-generation into ~/.claude/skills/fal-ai-video-generation (if the folder exists, run git pull there instead) and run node ~/.claude/skills/fal-ai-video-generation/setup.mjs. Then ask me which model skills I want - Seedance (https://github.com/guyaga/seedance-prompt-engineer into ~/.claude/skills/seedance-prompt-engineer), Happy Wan (https://github.com/guyaga/happy-wan into ~/.claude/skills/happy-wan), Kling 4.5 (https://github.com/guyaga/kling-4-5 into ~/.claude/skills/kling-4-5), Storyboard Studio (https://github.com/guyaga/10d10s-bonus-storyboard-studio into ~/.claude/skills/storyboard-studio) - install only those, and walk me through connecting one provider.
+Install the AI video pack. First clone https://github.com/guyaga/10d10s-day04-video-generation into ~/.claude/skills/fal-ai-video-generation (if the folder exists, run git pull there instead) and run node ~/.claude/skills/fal-ai-video-generation/setup.mjs. Then ask me which model skills I want - Seedance (https://github.com/guyaga/seedance into ~/.claude/skills/seedance), Happy Wan (https://github.com/guyaga/happy-wan into ~/.claude/skills/happy-wan), Kling 4.5 (https://github.com/guyaga/kling into ~/.claude/skills/kling), Storyboard Studio (https://github.com/guyaga/10d10s-bonus-storyboard-studio into ~/.claude/skills/storyboard-studio) - install only those, and walk me through connecting one provider.
 ```
 
 `setup.mjs` checks what is installed and connected and tells you the next step in plain words. `node setup.mjs --install` installs the missing CLIs for you.

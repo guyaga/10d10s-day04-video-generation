@@ -15,9 +15,9 @@ The prompting know-how lives in one skill per model. Members install only the on
 
 | Skill | Folder | Repo |
 |---|---|---|
-| Seedance 2.6 / 2.5 | `~/.claude/skills/seedance-prompt-engineer` | https://github.com/guyaga/seedance-prompt-engineer |
+| Seedance 2.6 / 2.5 | `~/.claude/skills/seedance` | https://github.com/guyaga/seedance |
 | Happy Wan | `~/.claude/skills/happy-wan` | https://github.com/guyaga/happy-wan |
-| Kling 4.5 | `~/.claude/skills/kling-4-5` | https://github.com/guyaga/kling-4-5 |
+| Kling 4.5 | `~/.claude/skills/kling` | https://github.com/guyaga/kling |
 | Storyboard Studio (plan first) | `~/.claude/skills/storyboard-studio` | https://github.com/guyaga/10d10s-bonus-storyboard-studio |
 
 ## 1. Connect a provider
