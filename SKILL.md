@@ -66,4 +66,6 @@ Ask which models they want (several are fine). For each: `git clone <repo> ~/.cl
 | `genmedia` not found after install | open a new terminal |
 | Price "unknown" | check `genmedia pricing <endpoint>` or the provider's page and tell the user before running |
 
+- **Choosing a camera move, lighting or transition?** Use the cinematic-shots skill (`node scripts/shots.mjs pick <feeling> --model <m>`, https://github.com/guyaga/cinematic-shots); every phrase says whether it worked on Seedance, Kling or Happy Wan.
+
 Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.
