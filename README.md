@@ -15,6 +15,7 @@ The front door of the video pack. One setup for the video providers, a short "wh
 - **Cost:** about $0.33-0.45 for a 5-8 second draft, $1.30 (Pika) or $2.55 (fal) for 5 s of Seedance 2.6 at 720p, $3.00 for 30 s of Happy Wan at 720p. The live price is shown and waits for your yes before anything is paid.
 - **Time:** a few minutes per clip (estimate).
 - **Works with:** seedance, happy-wan, kling, storyboard-studio, nano-banano-pro, gpt2-image, ai-video-analyzer, ai-video-editor, ai-voice-audio.
+- **Voice check:** before a voice goes into a paid clip, the voice is heard back and compared with the script (the shared Sparta voice check): a table of written / heard / fix, retakes of only the failing lines, and fixes saved to your pronunciation list for next time. Uses your ElevenLabs key (Scribe) or your Gemini key, under $0.01 a film.
 - **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-day04-video-generation ~/.claude/skills/fal-ai-video-generation`
 
 ## What it makes
