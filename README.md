@@ -6,6 +6,17 @@
 
 The front door of the video pack. One setup for the video providers, a short "which model for what" guide, and an install prompt that adds only the model skills you want.
 
+## At a glance
+
+- **What it makes:** MP4 video clips of 2-45 seconds with sound, from a text prompt or your own pictures (first frame, last frame, reference images), saved to your project's `clips` folder.
+- **Good for:** animating a product photo into a short ad; a Hebrew talking scene with lip-sync; moving between a first and a last frame; picking the right video model and the cheapest provider you have.
+- **Models and tools:** Seedance 2.6 and 2.5, Happy Wan and Kling 4.5, through fal (`genmedia` CLI), Pika or Higgsfield (`higgsfield` CLI). You need one provider; the others are optional. Optional: ffmpeg for checking clips.
+- **What you need:** Node.js 18+ and an account with credit on one provider. fal: `irm https://genmedia.sh/install.ps1 | iex` (Windows) or `curl -fsSL https://genmedia.sh/install | sh` (Mac/Linux), then `genmedia setup`. Higgsfield: `npm i -g @higgsfield/cli`, then `higgsfield auth login`. Pika has no CLI: `PIKA_API_KEY` in `.env`. Key fallback: `FAL_KEY` or `HF_API_KEY`. `node setup.mjs` shows what is connected. It does not run without a provider.
+- **Cost:** about $0.33-0.45 for a 5-8 second draft, $1.30 (Pika) or $2.55 (fal) for 5 s of Seedance 2.6 at 720p, $3.00 for 30 s of Happy Wan at 720p. The live price is shown and waits for your yes before anything is paid.
+- **Time:** a few minutes per clip (estimate).
+- **Works with:** seedance, happy-wan, kling, storyboard-studio, nano-banano-pro, gpt2-image, ai-video-analyzer, ai-video-editor, ai-voice-audio.
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-day04-video-generation ~/.claude/skills/fal-ai-video-generation`
+
 ## What it makes
 - Video clips of 2-45 seconds with sound, from a text prompt or your own pictures (first frame, last frame, reference images).
 - It connects **fal**, **Pika** or **Higgsfield**, tells you which model fits the job, and installs the model skills you pick:
@@ -88,3 +99,7 @@ Works well with `nano-banano-pro` and `gpt2-image` (make the first frame), `ai-v
 | Higgsfield "No workspace selected" | `higgsfield workspace list`, then `higgsfield workspace set <id>` |
 | "already submitted" | Ask Claude to check the jobs; it runs `status`, which never pays again |
 | Insufficient credit | Add credit on the provider's site |
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.
