@@ -65,3 +65,5 @@ Ask which models they want (several are fine). For each: `git clone <repo> ~/.cl
 | "already submitted" | `node $V/video.mjs status --out <dir>` |
 | `genmedia` not found after install | open a new terminal |
 | Price "unknown" | check `genmedia pricing <endpoint>` or the provider's page and tell the user before running |
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.
